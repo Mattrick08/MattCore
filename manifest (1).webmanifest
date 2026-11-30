@@ -1,0 +1,14 @@
+{
+  "name": "MattExo Core",
+  "short_name": "MattExo Core",
+  "description": "A JARVIS-style control hub for MattExo, Leibniz and Daily Integral.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#040A12",
+  "theme_color": "#040A12",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
