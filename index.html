@@ -75,10 +75,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- stage & panels ---------- */
 .stage{grid-area:stage;display:grid;gap:var(--gap);padding:var(--gap);min-height:0;min-width:0}
-.stage[data-layout=command]{grid-template-columns:1.75fr 1fr;grid-template-rows:1fr 1fr;grid-template-areas:"p0 p1" "p0 p2"}
-.stage[data-layout=trio]{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;grid-template-areas:"p0 p1 p2"}
+.stage[data-layout=command]{grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:1fr 1fr;grid-template-areas:"p0 p1 p3" "p0 p2 p3"}
+.stage[data-layout=grid]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;grid-template-areas:"p0 p1" "p2 p3"}
 .stage[data-layout=focus]{grid-template-columns:1fr;grid-template-rows:1fr}
-.p0{grid-area:p0}.p1{grid-area:p1}.p2{grid-area:p2}
+.p0{grid-area:p0}.p1{grid-area:p1}.p2{grid-area:p2}.p3{grid-area:p3}
 .stage[data-layout=focus] .panel{grid-area:1/1}
 .stage[data-layout=focus] .panel:not(.active){display:none}
 
@@ -169,7 +169,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="spacer"></div>
     <div class="layouts" role="group" aria-label="Layout" id="layouts">
       <button data-layout="command" aria-pressed="true">Command</button>
-      <button data-layout="trio" aria-pressed="false">Trio</button>
+      <button data-layout="grid" aria-pressed="false">Grid</button>
       <button data-layout="focus" aria-pressed="false">Focus</button>
     </div>
     <div class="readout">
@@ -196,7 +196,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 const MODULES = [
   { id:'mattexo',  name:'MattExo',        sub:'Your workspace',  url:'https://mattrick08.github.io/MattExo/' },
   { id:'leibniz',  name:'Leibniz',        sub:'leibniz.com.au',  url:'https://www.leibniz.com.au/' },
-  { id:'integral', name:'Daily Integral', sub:'Easy mode',       url:'https://dailyintegral.com/play/easy' }
+  { id:'integral', name:'Daily Integral', sub:'Easy mode',       url:'https://dailyintegral.com/play/easy' },
+  { id:'mattnotes',name:'MattNotes',      sub:'Your notes',      url:'https://mattrick08.github.io/MattNotes/index.html' }
 ];
 /* ======================================================================= */
 
@@ -206,7 +207,8 @@ const ICONS = {
   full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   m0:'<path d="M4 20V6l8 8 8-8v14"/>',
   m1:'<path d="M5 19c4 0 3-14 7-14s3 14 7 14"/>',
-  m2:'<path d="M9 4c-2 0-2 2-2 4s0 8 0 10 0 2-2 2M15 20c2 0 2-2 2-4s0-8 0-10 0-2 2-2"/>'
+  m2:'<path d="M9 4c-2 0-2 2-2 4s0 8 0 10 0 2-2 2M15 20c2 0 2-2 2-4s0-8 0-10 0-2 2-2"/>',
+  m3:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/>'
 };
 const svg = (p,c='') => `<svg viewBox="0 0 24 24" class="${c}" aria-hidden="true">${p}</svg>`;
 const $ = s => document.querySelector(s);
@@ -261,7 +263,8 @@ function setLayout(l){
   document.querySelectorAll('#layouts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.layout===l));
 }
 $('#layouts').addEventListener('click', e => { const b=e.target.closest('button'); if(b) setLayout(b.dataset.layout); });
-setLayout(store.get('layout','command')); setActive(active);
+{ const l = store.get('layout','command'); setLayout(['command','grid','focus'].includes(l) ? l : 'command'); }
+setActive(active);
 
 /* ---- clock, session, network ---- */
 const t0 = Date.now(), pad = n => String(n).padStart(2,'0');
@@ -277,8 +280,8 @@ addEventListener('online',net); addEventListener('offline',net); net();
 const COMMANDS = [
   ...MODULES.map((m,i) => ({ label:`Focus ${m.name}`, hint:`Alt+${i+1}`, run:()=>setActive(i) })),
   ...MODULES.map((m,i) => ({ label:`Work in ${m.name} only`, hint:'Focus layout', run:()=>{ setActive(i); setLayout('focus'); } })),
-  { label:'Layout: Command', hint:'Main + two side panels', run:()=>setLayout('command') },
-  { label:'Layout: Trio',    hint:'Three equal columns',    run:()=>setLayout('trio') },
+  { label:'Layout: Command', hint:'MattExo large, others around', run:()=>setLayout('command') },
+  { label:'Layout: Grid',    hint:'Equal 2×2 panels',       run:()=>setLayout('grid') },
   { label:'Layout: Focus',   hint:'One module at a time',   run:()=>setLayout('focus') },
   { label:'Reload all modules', hint:'', run:()=>document.querySelectorAll('.tools [data-act=reload]').forEach(b=>b.click()) },
   { label:'Open all in tabs',   hint:'Allow pop-ups', run:()=>MODULES.forEach(m=>window.open(m.url,'_blank','noopener')) },
